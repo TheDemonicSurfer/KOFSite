@@ -1,0 +1,186 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+env:
+  NODE_VERSION: "20"
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: app_db
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+      # Fails loudly if the lockfile is untracked/missing or has drifted from
+      # package.json — the two conditions that break the Docker build.
+      - name: Assert package-lock.json is committed and in sync
+        run: |
+          if [ ! -f package-lock.json ]; then
+            echo "::error::package-lock.json is NOT in the build context. It must be committed."
+            echo "::error::Regenerate it with: npm install --package-lock-only"
+            exit 1
+          fi
+          echo "package-lock.json present ($(stat -c%s package-lock.json) bytes)"
+          npm ci --include=dev --dry-run > /dev/null \
+            && echo "lockfile is in sync with package.json"
+      - name: Install dependencies
+        run: npm ci --include=dev
+      - name: Push Drizzle schema
+        run: npx drizzle-kit push
+        env:
+          DATABASE_URL: postgresql://postgres:postgres@127.0.0.1:5432/app_db
+      - name: Typecheck
+        run: npm exec tsc -- --noEmit --pretty false
+      - name: Lint
+        run: npm run lint
+      - name: Build (standalone output)
+        run: npm run build
+        env:
+          DATABASE_URL: postgresql://postgres:postgres@127.0.0.1:5432/app_db
+      - name: Verify standalone server and protected store download
+        run: test -f .next/standalone/server.js && test -s .next/standalone/store-assets/eternal-rivals-300dpi.jpg
+      - name: Exercise Stripe test checkout and webhook fulfillment
+        env:
+          STORE_TEST_DATABASE_URL: postgresql://postgres:postgres@127.0.0.1:5432/app_db
+        run: node tests/store-flow.mjs
+      # Regression guards for two past incidents:
+      #  1. a bad/unset DATABASE_URL threw at import time, so every route 500'd
+      #     and Docker restart-looped the container;
+      #  2. /api/health returned 503 when the DB was down, failing HEALTHCHECK
+      #     for a web process that was actually fine.
+      - name: App must serve (and stay healthy) with no DATABASE_URL
+        run: |
+          rm -f .env
+          env -u DATABASE_URL PORT=3199 HOSTNAME=127.0.0.1 NODE_ENV=production \
+            node .next/standalone/server.js > /tmp/nodb.log 2>&1 &
+          SRV=$!
+          trap 'kill $SRV 2>/dev/null || true' EXIT
+          for i in $(seq 1 20); do
+            code=$(curl -s -o /tmp/h.json -w '%{http_code}' http://127.0.0.1:3199/api/health || true)
+            [ "$code" = "200" ] && break
+            sleep 1
+          done
+          [ "$code" = "200" ] || { echo "::error::liveness probe did not return 200 without a DB"; cat /tmp/nodb.log; exit 1; }
+          grep -q '"ok":true' /tmp/h.json || { echo "::error::health body invalid"; cat /tmp/h.json; exit 1; }
+          curl -sf http://127.0.0.1:3199/ > /dev/null || { echo "::error::home page must render in fallback mode"; exit 1; }
+          echo "OK: serves 200 in fallback mode with no database configured"
+      # Regression guard for the incident this repo exists around: a
+      # DATABASE_URL whose host does not resolve must NOT break saving teams.
+      - name: Team save must recover from an unresolvable DB host
+        run: |
+          rm -f .env
+          # "base" cannot resolve; postgres (the service above) and 127.0.0.1 can.
+          DATABASE_URL='postgresql://postgres:postgres@base:5432/app_db' \
+          PORT=3188 HOSTNAME=127.0.0.1 NODE_ENV=production \
+            node .next/standalone/server.js > /tmp/recover.log 2>&1 &
+          SRV=$!
+          trap 'kill $SRV 2>/dev/null || true' EXIT
+          for i in $(seq 1 25); do
+            code=$(curl -s -o /tmp/save.json -w '%{http_code}' -X POST \
+              http://127.0.0.1:3188/api/team-builds -H 'Content-Type: application/json' \
+              -d '{"name":"CI Recovery","fighter1":"Kyo Kusanagi","fighter2":"Iori Yagami","fighter3":"Terry Bogard","totalPower":277}' || true)
+            [ "$code" = "201" ] && break
+            sleep 1
+          done
+          [ "$code" = "201" ] || { echo "::error::save did not recover (HTTP $code)"; cat /tmp/save.json /tmp/recover.log; exit 1; }
+          grep -q '"ok":true' /tmp/save.json || { echo "::error::unexpected save payload"; cat /tmp/save.json; exit 1; }
+          grep -q 'reconnected via' /tmp/recover.log || { echo "::error::expected a recovery log line"; cat /tmp/recover.log; exit 1; }
+          echo "OK: host auto-recovery saved the team"
+      - name: Compose must not hardcode an unresolvable DB host
+        run: |
+          grep -q 'DB_HOST' docker-compose.yml || { echo "::error::DATABASE_URL should interpolate \${DB_HOST:-postgres}"; exit 1; }
+          grep -q 'aliases' docker-compose.yml || { echo "::error::postgres service must expose network aliases"; exit 1; }
+          echo "OK: DB host is configurable and aliased"
+
+  docker:
+    runs-on: ubuntu-latest
+    needs: verify
+    steps:
+      - uses: actions/checkout@v4
+      - name: Guard Docker build context
+        run: |
+          test -f package.json || { echo "::error::package.json missing from build context"; exit 1; }
+          test -f public/robots.txt || { echo "::error::public/ is empty — COPY /app/public would fail"; exit 1; }
+          if [ -f package-lock.json ]; then
+            echo "OK: Dockerfile will use the npm ci path"
+          else
+            echo "::warning::package-lock.json missing — Dockerfile deps stage falls back to npm install (non-reproducible)"
+          fi
+      - uses: docker/setup-buildx-action@v3
+      - name: Build image
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          push: false
+          load: true
+          tags: kof-website:ci
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+      - name: Smoke test containerised app
+        run: |
+          docker network create kof-ci
+          docker run -d --name pg --network kof-ci \
+            -e POSTGRES_USER=postgres -e POSTGRES_PASSWORD=postgres -e POSTGRES_DB=kof_db \
+            -v "$PWD/docker/init.sql:/docker-entrypoint-initdb.d/10-init.sql:ro" \
+            postgres:16-alpine
+          until docker exec pg pg_isready -U postgres -d kof_db >/dev/null 2>&1; do sleep 2; done
+          docker run -d --name web --network kof-ci -p 3000:3000 \
+            -e DATABASE_URL=postgresql://postgres:postgres@pg:5432/kof_db \
+            kof-website:ci
+          for i in $(seq 1 30); do
+            if curl -sf http://127.0.0.1:3000/api/health > /dev/null; then echo "health OK"; exit 0; fi
+            sleep 2
+          done
+          echo "containerised healthcheck failed"; docker logs web; exit 1
+
+  deploy:
+    runs-on: ubuntu-latest
+    needs: docker
+    if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+    environment: production
+    steps:
+      - uses: actions/checkout@v4
+      - uses: aws-actions/configure-aws-credentials@v4
+        with:
+          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          aws-region: ${{ secrets.AWS_REGION || 'us-east-1' }}
+      - id: ecr
+        uses: aws-actions/amazon-ecr-login@v2
+      - name: Build, tag and push to ECR
+        env:
+          REGISTRY: ${{ steps.ecr.outputs.registry }}
+          REPO: ${{ secrets.ECR_REPOSITORY }}
+          IMAGE: ${{ github.sha }}
+        run: |
+          docker build -t "$REGISTRY/$REPO:$IMAGE" -t "$REGISTRY/$REPO:latest" .
+          docker push "$REGISTRY/$REPO:$IMAGE"
+          docker push "$REGISTRY/$REPO:latest"
+      - name: Deploy to ECS Fargate
+        env:
+          CLUSTER: ${{ secrets.ECS_CLUSTER }}
+          SERVICE: ${{ secrets.ECS_SERVICE }}
+        run: |
+          aws ecs update-service --cluster "$CLUSTER" --service "$SERVICE" --force-new-deployment
+          aws ecs wait services-stable --cluster "$CLUSTER" --services "$SERVICE"

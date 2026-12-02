@@ -1,0 +1,199 @@
+@import "tailwindcss";
+
+/* --------------------------------------------------------------------------
+   KOF fan site — design tokens
+   Sharp geometry, deep blacks, blood-red accents, gold data. Rounded pills
+   everywhere read as a template; arcade cabinets read as chamfers, hairlines
+   and segmented meters, so that is the vocabulary used below.
+   -------------------------------------------------------------------------- */
+@theme {
+  --color-ink: #08080c;
+  --color-ink-2: #0d0d14;
+  --color-panel: #12121b;
+  --color-panel-2: #191922;
+  --color-line: #272735;
+  --color-line-2: #3a3a4c;
+  --color-bone: #f3f0e8;
+  --color-mute: #9c9cb0;
+  --color-blood: #e01f2d;
+  --color-ember: #ff5b1f;
+  --color-violet-flame: #8b5cf6;
+  --color-gold: #f5b301;
+  --color-cyan-flame: #22d3ee;
+  --color-good: #34d399;
+
+  --font-display: var(--font-anton), "Arial Narrow", Impact, sans-serif;
+  --font-body: var(--font-archivo), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-jetbrains), ui-monospace, monospace;
+}
+
+:root {
+  color-scheme: dark;
+}
+
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: 5.5rem;
+}
+
+body {
+  background-color: var(--color-ink);
+  font-family: var(--font-body);
+  /* two soft stage lights + a floor haze, so no section ever sits on flat black */
+  background-image:
+    radial-gradient(58% 42% at 8% -4%, rgba(224, 31, 45, 0.2), transparent 62%),
+    radial-gradient(46% 40% at 96% 8%, rgba(139, 92, 246, 0.16), transparent 60%),
+    linear-gradient(180deg, transparent 60%, rgba(255, 91, 31, 0.05) 100%);
+  background-attachment: fixed;
+}
+
+::selection {
+  background: var(--color-blood);
+  color: #fff;
+}
+
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--color-line-2) transparent;
+}
+*::-webkit-scrollbar { height: 8px; width: 8px; }
+*::-webkit-scrollbar-thumb { background: var(--color-line-2); }
+*::-webkit-scrollbar-thumb:hover { background: var(--color-blood); }
+
+:where(a, button, input, select, [tabindex]):focus-visible {
+  outline: 2px solid var(--color-gold);
+  outline-offset: 2px;
+}
+
+/* ------------------------------- primitives ------------------------------ */
+/* display face gets a touch of tracking of its own; keep it separate from
+   Tailwind's generated `font-display` utility so the two never fight. */
+.display { letter-spacing: 0.005em; }
+
+.eyebrow {
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+  letter-spacing: 0.34em;
+  text-transform: uppercase;
+}
+
+.hairline {
+  background: linear-gradient(90deg, transparent, var(--color-line-2) 12%, var(--color-line-2) 88%, transparent);
+  height: 1px;
+}
+
+/* Chamfered corners: the arcade signature. */
+.chamfer { clip-path: polygon(14px 0, 100% 0, 100% calc(100% - 14px), calc(100% - 14px) 100%, 0 100%, 0 14px); }
+.chamfer-sm { clip-path: polygon(8px 0, 100% 0, 100% calc(100% - 8px), calc(100% - 8px) 100%, 0 100%, 0 8px); }
+.slant-r { clip-path: polygon(0 0, 100% 0, calc(100% - 22px) 100%, 0 100%); }
+.slant-l { clip-path: polygon(22px 0, 100% 0, 100% 100%, 0 100%); }
+
+/* CRT treatment for feature panels. */
+.scanlines { position: relative; }
+.scanlines::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: repeating-linear-gradient(180deg, rgba(255, 255, 255, 0.045) 0 1px, transparent 1px 4px);
+  mix-blend-mode: overlay;
+}
+
+.noise::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.5;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)' opacity='0.22'/%3E%3C/svg%3E");
+}
+
+/* HUD corner brackets. */
+.hud { position: relative; }
+.hud > .bracket {
+  position: absolute;
+  height: 14px;
+  width: 14px;
+  border: 2px solid var(--color-gold);
+  opacity: 0.75;
+}
+.hud > .bracket.tl { left: -1px; top: -1px; border-right: 0; border-bottom: 0; }
+.hud > .bracket.tr { right: -1px; top: -1px; border-left: 0; border-bottom: 0; }
+.hud > .bracket.bl { left: -1px; bottom: -1px; border-right: 0; border-top: 0; }
+.hud > .bracket.br { right: -1px; bottom: -1px; border-left: 0; border-top: 0; }
+
+.outline-text {
+  color: transparent;
+  -webkit-text-stroke: 1.5px rgba(243, 240, 232, 0.42);
+}
+.outline-text-red {
+  color: transparent;
+  -webkit-text-stroke: 1.5px rgba(224, 31, 45, 0.75);
+}
+
+/* Segmented arcade meter (not a smooth progress bar). */
+.meter { display: flex; gap: 3px; }
+.meter > i {
+  flex: 1;
+  height: 9px;
+  background: rgba(243, 240, 232, 0.08);
+  transform: skewX(-14deg);
+  transition: background-color 0.45s ease, box-shadow 0.45s ease;
+}
+.meter > i[data-on="true"] { background: var(--meter-color, var(--color-blood)); box-shadow: 0 0 12px -2px var(--meter-color, var(--color-blood)); }
+
+.hazard {
+  background-image: repeating-linear-gradient(-45deg, var(--color-gold) 0 10px, transparent 10px 20px);
+  background-size: 28px 28px;
+}
+
+/* ------------------------------- animations ------------------------------ */
+@keyframes kof-marquee { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+.marquee-track { animation: kof-marquee 34s linear infinite; }
+.marquee-track.slow { animation-duration: 62s; }
+
+@keyframes kof-blink { 0%, 62% { opacity: 1; } 63%, 100% { opacity: 0.15; } }
+.blink { animation: kof-blink 1.15s steps(1) infinite; }
+
+@keyframes kof-flicker {
+  0%, 100% { opacity: 1; } 91% { opacity: 1; } 92% { opacity: 0.5; }
+  93% { opacity: 1; } 95% { opacity: 0.72; } 96% { opacity: 1; }
+}
+.flicker { animation: kof-flicker 5s linear infinite; }
+
+@keyframes kof-pulse-ring {
+  0% { transform: scale(1); opacity: 0.55; }
+  70% { transform: scale(1.35); opacity: 0; }
+  100% { transform: scale(1.35); opacity: 0; }
+}
+.pulse-ring::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 9999px;
+  background: currentColor;
+  animation: kof-pulse-ring 1.9s ease-out infinite;
+}
+
+/* Scroll reveal — opt-in, cheap, and fully disabled for reduced motion. */
+[data-reveal] {
+  opacity: 0;
+  transform: translate3d(0, 26px, 0);
+  transition: opacity 0.7s cubic-bezier(0.22, 1, 0.36, 1), transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+  transition-delay: var(--reveal-delay, 0ms);
+}
+[data-reveal].is-visible { opacity: 1; transform: none; }
+
+.ken-burns img { transition: transform 1.2s cubic-bezier(0.22, 1, 0.36, 1); }
+.ken-burns:hover img, .ken-burns:focus-within img { transform: scale(1.07); }
+
+.lift { transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.35s ease, box-shadow 0.35s ease; }
+.lift:hover { transform: translateY(-6px); }
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .marquee-track, .blink, .flicker, .pulse-ring::before { animation: none !important; }
+  [data-reveal] { opacity: 1; transform: none; transition: none; }
+  .ken-burns img, .lift, .meter > i { transition: none; }
+  *, *::before, *::after { animation-duration: 0.001ms !important; animation-iteration-count: 1 !important; }
+}

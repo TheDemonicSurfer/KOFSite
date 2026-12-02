@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+
+# KOF fan site — all sections are public
+Sitemap: /sitemap.xml

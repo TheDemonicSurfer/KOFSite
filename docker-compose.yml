@@ -1,0 +1,136 @@
+# ---------------------------------------------------------------------------
+# The King of Fighters — full local stack
+#   docker compose up -d --build
+#   docker compose logs -f app
+#   docker compose down && docker compose down -v   # to reset data
+#
+# Readiness: the app container waits for postgres/redis/mongo HEALTHCHECKS via
+# `depends_on.condition: service_healthy`. Previously the app started first,
+# crashed on "DATABASE_URL / ECONNREFUSED", and Compose reported the stack as
+# failed. Healthchecks + init.sql fix that.
+# ---------------------------------------------------------------------------
+name: kof
+
+services:
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: kof-website:latest
+    restart: unless-stopped
+    container_name: kof-app
+    ports:
+      - "3000:3000"
+    environment:
+      NODE_ENV: production
+      # DB_HOST is overridable (.env or -e DB_HOST=...) because the single most
+      # common "getaddrinfo ENOTFOUND <name>" report here was a database host in
+      # DATABASE_URL that did not match a compose service name. The postgres
+      # service below also registers aliases (db, database, base, pg) so the
+      # usual names all resolve regardless.
+      DATABASE_URL: postgresql://${DB_USER:-postgres}:${DB_PASSWORD:-postgres}@${DB_HOST:-postgres}:${DB_PORT:-5432}/${DB_NAME:-kof_db}
+      REDIS_URL: redis://${REDIS_HOST:-redis}:6379
+      MONGODB_URI: mongodb://${MONGO_HOST:-mongo}:27017/${DB_NAME:-kof_db}
+      AWS_REGION: ${AWS_REGION:-us-east-1}
+      # Empty keys select the explicitly labeled local demo. Never use live keys.
+      STRIPE_SECRET_KEY: ${STRIPE_SECRET_KEY:-}
+      STRIPE_WEBHOOK_SECRET: ${STRIPE_WEBHOOK_SECRET:-}
+      STORE_BASE_URL: ${STORE_BASE_URL:-}
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      mongo:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "wget", "-q", "--spider", "--tries=1", "http://127.0.0.1:3000/api/health"]
+      interval: 30s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+    networks:
+      - kof
+
+  # Relational store: fighters, teams, games, stages, team_builds, votes.
+  # Schema + seed data are created on FIRST start via docker/init.sql.
+  postgres:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    container_name: kof-postgres
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: kof_db
+      # Speeds up first-boot init; keeps collation deterministic in alpine
+      POSTGRES_INITDB_ARGS: "--data-checksums"
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./docker/init.sql:/docker-entrypoint-initdb.d/10-init.sql:ro
+    healthcheck:
+      # $$ escapes compose interpolation so the container's own
+      # POSTGRES_USER/POSTGRES_DB are used, keeping this in sync with the env.
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER:-postgres} -d $${POSTGRES_DB:-kof_db}"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+      start_period: 10s
+    networks:
+      kof:
+        # Aliases so DATABASE_URL can point at any of these host names without
+        # failing with "getaddrinfo ENOTFOUND".
+        aliases: ["postgres", "db", "database", "base", "pg", "kof-db"]
+
+  # Cache / leaderboard / sessions
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    container_name: kof-redis
+    command: ["redis-server", "--appendonly", "yes"]
+    ports:
+      - "6379:6379"
+    volumes:
+      - redisdata:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+      start_period: 5s
+    networks:
+      - kof
+
+  # Document store: reviews, brackets, player profiles
+  mongo:
+    image: mongo:7
+    restart: unless-stopped
+    container_name: kof-mongo
+    environment:
+      MONGO_INITDB_DATABASE: kof_db
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongodata:/data/db
+    healthcheck:
+      test:
+        [
+          "CMD-SHELL",
+          "mongosh --quiet --eval 'db.adminCommand({ ping: 1 }).ok' | grep -q 1",
+        ]
+      interval: 10s
+      timeout: 10s
+      retries: 12
+      start_period: 20s
+    networks:
+      - kof
+
+volumes:
+  pgdata:
+  redisdata:
+  mongodata:
+
+networks:
+  kof:
+    driver: bridge

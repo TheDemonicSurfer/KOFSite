@@ -1,0 +1,70 @@
+# ---------------------------------------------------------------------------
+# Dependencies
+# ---------------------------------------------------------------------------
+# IMPORTANT: package-lock.json is intentionally NOT ignored.
+#
+# It must be committed. The Dockerfile's deps stage copies it so `npm ci` can
+# produce a reproducible install; when it is absent from the build context,
+# `COPY package.json package-lock.json ./` fails the build with:
+#   failed to compute cache key: "/package-lock.json" not found: not found
+# (The Dockerfile now tolerates that case via a glob + npm install fallback,
+#  but a committed lockfile is still strongly preferred.)
+#
+# Never add any of these patterns:
+#   package-lock.json
+#   *.lock
+#   npm-shrinkwrap.json
+node_modules/
+.pnp
+.pnp.js
+
+# ---------------------------------------------------------------------------
+# Next.js / build output
+# ---------------------------------------------------------------------------
+.next/
+out/
+build/
+dist/
+*.tsbuildinfo
+next-env.d.ts
+
+# ---------------------------------------------------------------------------
+# Environment variables (keep .env.example tracked instead)
+# ---------------------------------------------------------------------------
+.env
+.env*.local
+.env.production
+
+# ---------------------------------------------------------------------------
+# Logs
+# ---------------------------------------------------------------------------
+logs/
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# ---------------------------------------------------------------------------
+# Testing / coverage
+# ---------------------------------------------------------------------------
+coverage/
+.nyc_output/
+
+# ---------------------------------------------------------------------------
+# Editors / OS
+# ---------------------------------------------------------------------------
+.vscode/*
+!.vscode/extensions.json
+.idea/
+.DS_Store
+Thumbs.db
+*.swp
+
+# ---------------------------------------------------------------------------
+# Docker runtime artifacts
+# ---------------------------------------------------------------------------
+# Local volumes created by `docker compose up` should never be committed.
+pgdata/
+redisdata/
+mongodata/

@@ -1,0 +1,36 @@
+# ---- build context hygiene: keeps the image small and avoids COPY failures ----
+node_modules
+.next
+.git
+.env
+.env*.local
+.env.production
+!.env.example
+npm-debug.log*
+yarn-error.log*
+*.log
+
+# NOTE: package.json and package-lock.json are deliberately NOT excluded.
+# The Dockerfile deps stage needs both. The `!` negations below guarantee that
+# even if a broader pattern above/below ever matched them, they stay in the
+# build context. Removing the lockfile from the context is exactly what causes:
+#   failed to compute cache key: "/package-lock.json" not found
+!package.json
+!package-lock.json
+
+# docs / config that are not needed inside the image
+README.md
+Dockerfile
+docker-compose.yml
+.dockerignore
+.github
+
+# init.sql is bind-mounted by docker-compose at runtime, not copied in
+/docker
+
+# caches / OS noise
+.DS_Store
+.vscode
+.idea
+coverage
+*.tsbuildinfo
