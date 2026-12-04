@@ -50,7 +50,7 @@ export function StoreShell({ children }: { children: ReactNode }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const dialog = useRef<HTMLDialogElement>(null);
-  const pathname = usePathname();
+  const pathname = usePathname() ?? "/";
   const hash = useSyncExternalStore(watchHash, currentHash, emptyHash);
   const [modeAttempt, setModeAttempt] = useState(0);
   useEffect(() => {

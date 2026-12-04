@@ -97,27 +97,27 @@ export const FIGHTERS: Fighter[] = [
     "The arms and drug trafficker who hosted the first tournament because he was bored of having no competition, and its final boss. His bronze statue collection, the Genocide Cutter, and his return as Omega Rugal made him the template for the unfair SNK boss.", "#7f1d1d", "KOF '94", true),
 
   // ------------------------------ KOF '95 ----------------------------------
-  f(23, "Iori Yagami", "Rivals Team (95) / Yagami Team (96)", "Japan", "Yagami style (purple flame)", 96, 95, 94, 83,
+  f(23, "Iori Yagami", "Rivals Team", "Japan", "Yagami style (purple flame)", 96, 95, 94, 83,
     "Kyo's rival, introduced in KOF '95 as the leader of the Rivals Team with Billy Kane and Eiji Kisaragi. Heir of the Yagami (formerly Yasakani) clan, he carries Orochi blood and lost control of it in '96, killing his own teammates.", "#7c3aed", "KOF '95"),
-  f(24, "Billy Kane", "Rivals Team (95)", "UK", "Staff fighting", 85, 90, 87, 85,
+  f(24, "Billy Kane", "Rivals Team", "UK", "Staff fighting", 85, 90, 87, 85,
     "Geese Howard's former subordinate from Fatal Fury, who joined Iori's '95 Rivals Team to fight a grudge match on behalf of his old boss.", "#94a3b8", "KOF '95"),
 
   // ------------------------------ KOF '96 ----------------------------------
   f(25, "Leona Heidern", "Ikari Warriors Team", "Unknown", "Heidern-style commando combat", 93, 90, 89, 88,
     "Introduced in '96 as the third member of the Ikari Team. She is Heidern's adopted daughter and carries Orochi blood, which puts her at risk of the Riot of the Blood - the same curse that drives Iori.", "#0891b2", "KOF '96"),
-  f(26, "Mature", "Yagami Team (96)", "Unknown", "Assault (Orochi bloodline)", 88, 91, 86, 82,
+  f(26, "Mature", "Yagami Team", "Unknown", "Assault (Orochi bloodline)", 88, 91, 86, 82,
     "One half of the pair who approached Iori before the '96 tournament; secretly in league with Goenitz, she and Vice were killed by Iori when his Orochi side took over.", "#1f2937", "KOF '96"),
-  f(27, "Vice", "Yagami Team (96)", "Unknown", "Assault (Orochi bloodline)", 90, 88, 84, 87,
+  f(27, "Vice", "Yagami Team", "Unknown", "Assault (Orochi bloodline)", 90, 88, 84, 87,
     "Mature's partner and, like her, of the Orochi bloodline. She joined Iori's '96 team and met the same end at his hands.", "#be123c", "KOF '96"),
   f(28, "Goenitz", "Orochi's Four Heavenly Kings", "Unknown", "Wind manipulation", 95, 86, 94, 92,
     "The final boss of KOF '96 and one of Orochi's Four Heavenly Kings. Kyo, Iori and Chizuru joined forces to stop him, and his dying warning about the power of Orochi set up '97.", "#0f766e", "KOF '96", true),
-  f(29, "Geese Howard", "Boss Team (96)", "South Town, USA", "Hakkyoku-ken (hard style)", 97, 78, 96, 93,
+  f(29, "Geese Howard", "Boss Team", "South Town, USA", "Hakkyoku-ken (hard style)", 97, 78, 96, 93,
     "South Town's crime lord and the nemesis of the Bogard brothers. He entered '96 in a boss team alongside Wolfgang Krauser and Mr. Big, countering with an aggressive, predictive style.", "#334155", "KOF '96"),
 
   // ------------------------------ KOF '97 ----------------------------------
-  f(30, "Chizuru Kagura", "Sacred Treasures Team", "Japan", "Kagura style and sealing arts", 80, 88, 96, 79,
+  f(30, "Chizuru Kagura", "Three Sacred Treasures Team", "Japan", "Kagura style and sealing arts", 80, 88, 96, 79,
     "Heir of the Yata clan, whose mirror is the third of the sacred treasures. She appears in the '96 storyline gathering Kyo and Iori, and becomes playable in '97 for the Orochi finale.", "#facc15", "KOF '97"),
-  f(31, "Shingo Yabuki", "Kyo's fan (solo entries)", "Japan", "Imitated Kusanagi style", 76, 84, 74, 86,
+  f(31, "Shingo Yabuki", "Japan Team", "Japan", "Imitated Kusanagi style", 76, 84, 74, 86,
     "An ordinary classmate of Kyo who idolises him and fights with a crude copy of the Kusanagi flame. Introduced in '97, he keeps trying to be Kyo's partner.", "#0d9488", "KOF '97"),
   f(32, "Yashiro Nanakase", "Team New Faces", "Japan", "Orochi power (electricity)", 89, 90, 87, 85,
     "A member of Team New Faces and one of Orochi's Four Heavenly Kings. He and his bandmates entered '97 to avenge a ruined concert gig and to awaken their god.", "#8b5cf6", "KOF '97"),
@@ -125,7 +125,7 @@ export const FIGHTERS: Fighter[] = [
     "The New Faces team's grappler, another of the Four Heavenly Kings, who sacrifices herself to bring Orochi into the world during '97.", "#d946ef", "KOF '97"),
   f(34, "Chris", "Team New Faces", "Sweden", "Orochi power (wind)", 84, 93, 89, 80,
     "The youngest of the New Faces trio and the vessel Orochi uses to manifest at the end of KOF '97.", "#38bdf8", "KOF '97"),
-  f(35, "Orochi", "the sealed serpent", "—", "Orochi (true form)", 100, 92, 100, 100,
+  f(35, "Orochi", "Orochi", "—", "Orochi (true form)", 100, 92, 100, 100,
     "The entity the Kusanagi, Yagami and Yata clans sealed away, and the final boss of KOF '97. The tournament arc of '94-'97 is built around its return; its bloodline haunts Iori and Leona.", "#5b21b6", "KOF '97", true),
 
   // ----------------------- NESTS Chronicle 1999-2001 ------------------------
@@ -133,13 +133,13 @@ export const FIGHTERS: Fighter[] = [
     "One of the cybernetic anti-heroes the series moved to when the NESTS Chronicle began in 1999: a NESTS-created fighter with Kyo-derived flame, who defects and fights the cartel with Maxima.", "#b91c1c", "KOF '99"),
   f(37, "Maxima", "K' Team", "Unknown", "Cyborg combat", 96, 70, 85, 95,
     "K' partner: a heavily modified cyborg whose built-in weaponry and calm demeanour make him the veteran muscle of the NESTS-era teams.", "#0284c7", "KOF '99"),
-  f(38, "Kula Diamond", "NESTS defectors", "Unknown", "Ice creation", 82, 90, 88, 80,
+  f(38, "Kula Diamond", "K' Team", "Unknown", "Ice creation", 82, 90, 88, 80,
     "A NESTS-created girl with ice powers who turns against the organisation; she remains one of the most popular characters of the 2000-2001 arc.", "#67e8f9", "KOF 2000"),
   f(39, "Igniz", "NESTS leadership", "Unknown", "NESTS power", 98, 84, 97, 95,
     "The leader of NESTS and final boss of KOF 2001, who seized control of the organisation by killing his own father and tried to remake the world - before being brought down by K'.", "#e2e8f0", "KOF 2001", true),
 
   // ----------------------- Tales of Ash 2003-XIII -------------------------
-  f(40, "Ash Crimson", "Heroes Team (Ash)", "Unknown (European)", "Blue and emerald flame", 84, 95, 94, 80,
+  f(40, "Ash Crimson", "Heroes Team", "Unknown (European)", "Blue and emerald flame", 84, 95, 94, 80,
     "A thief in black gloves who opens the Tales of Ash arc in 2003 by stealing the sacred treasures. His true purpose is revealed over the saga and reaches its end in KOF XIII.", "#22c55e", "KOF 2003"),
   f(41, "Adelheid Bernstein", "Host of 2003", "Unknown", "Orochi-influenced martial arts", 93, 82, 92, 94,
     "Rugal Bernstein's son and one of the final bosses of KOF 2003, living with his sister Rose in the family stronghold. Depending on how the mid-boss is beaten, he is the boss the winner faces.", "#c026d3", "KOF 2003", true),
@@ -147,11 +147,11 @@ export const FIGHTERS: Fighter[] = [
     "Leader of Those from the Past and the sub-boss of KOF XIII, who drains Mukai's power; Ash then absorbs him and, possessed, becomes the game's final boss as Evil Ash.", "#4338ca", "KOF XIII", true),
 
   // ------------------------- New Age / XIV · XV ----------------------------
-  f(43, "Shun'ei", "Hero Team (XIV-XV)", "Japan", "Amplified power (illusions)", 88, 91, 87, 85,
+  f(43, "Shun'ei", "Hero Team (New Age)", "Japan", "Amplified power (illusions)", 88, 91, 87, 85,
     "The new protagonist of the arc SNK's own material calls the Shun'ei Saga, fighting alongside Meitenkun and Benimaru in the modern Hero Team.", "#2563eb", "KOF XIV"),
-  f(44, "Verse", "Final boss of XIV", "—", "Amplified power (soul bodies)", 99, 80, 96, 98,
+  f(44, "Verse", "New Age bosses", "—", "Amplified power (soul bodies)", 99, 80, 96, 98,
     "The final boss of KOF XIV, fought after the tournament's sponsor Antonov; SNK's character material describes defeated fighters' souls as residing within it.", "#a21caf", "KOF XIV", true),
-  f(45, "Otoma=Raga", "Final boss of XV", "—", "Amplified power (true form)", 100, 90, 99, 99,
+  f(45, "Otoma=Raga", "New Age bosses", "—", "Amplified power (true form)", 100, 90, 99, 99,
     "The final boss of KOF XV (2022), the entry that brought rollback netcode to the series for the first time.", "#facc15", "KOF XV", true),
 ];
 
@@ -195,6 +195,22 @@ export const TEAMS: Team[] = [
     description: "The defection team at the heart of the NESTS Chronicle: a NESTS-made pyrokinetic, his cyborg partner, and an Ikari operative." },
   { name: "Hero Team (New Age)", members: "Shun'ei · Meitenkun · Benimaru Nikaido", debut: "KOF XIV", color: "#2563eb",
     description: "The modern protagonist team from the Shun'ei Saga, pairing the new generation with the one original '94 member who keeps volunteering." },
+  { name: "Heroes Team", members: "Ash Crimson", debut: "KOF 2003", color: "#22c55e",
+    description: "Ash Crimson's team from KOF 2003 onward, fielded while he plunders the sacred treasures across the Tales of Ash." },
+  { name: "Host / Final boss", members: "Rugal Bernstein", debut: "KOF '94", color: "#7f1d1d",
+    description: "The arms dealer whose bored search for a worthy opponent created the tournament itself — the first game's final boss, and back in '95 as Omega Rugal." },
+  { name: "NESTS leadership", members: "Igniz", debut: "KOF 2001", color: "#e2e8f0",
+    description: "The force behind NESTS who seized control by killing his own father — and tried to remake the world before K' and Kula ended it." },
+  { name: "Those from the Past", members: "Saiki", debut: "KOF 2003", color: "#4338ca",
+    description: "The hidden organisation orchestrating the Tales of Ash — using Mukai, Magaki, Kusanagi clone and dark Ash as instruments." },
+  { name: "Host of 2003", members: "Adelheid Bernstein", debut: "KOF 2003", color: "#c026d3",
+    description: "Rugal's son and the false host of the 2003 tournament, living in Sky Noah; the final boss of the false route behind the moon." },
+  { name: "Orochi's Four Heavenly Kings", members: "Goenitz", debut: "KOF '96", color: "#0f766e",
+    description: "Goenitz, master of the wind, and the only member of the Four Heavenly Kings who is not also in Team New Faces — or vice versa." },
+  { name: "Orochi", members: "Orochi", debut: "KOF '97", color: "#5b21b6",
+    description: "The sealed serpent itself — not a team, but the reason every team fights it. Awoken at the end of the Orochi Saga in KOF '97." },
+  { name: "New Age bosses", members: "Verse · Otoma=Raga", debut: "KOF XIV", color: "#facc15",
+    description: "The vessels who end the New Age tournaments — Verse in XIV, made of countless stolen souls, and Otoma=Raga in XV." },
 ];
 
 /* ---------------------------------- GAMES ----------------------------------

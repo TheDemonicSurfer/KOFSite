@@ -4,65 +4,9 @@ import { db, getConnectionDiagnostics } from "@/db";
 import { teamBuilds } from "@/db/schema";
 import { describeDbError, ensureSchema } from "@/db/ensure-schema";
 import { withDbRetry } from "@/db/with-retry";
+import { isSchemaDrift, parseBuildPayload } from "@/lib/team-payload";
 
 export const dynamic = "force-dynamic";
-
-const MAX_NAME_LENGTH = 80;
-
-function cleanString(value: unknown, maxLength: number): string {
-  if (typeof value !== "string" && typeof value !== "number") return "";
-  return String(value)
-    .replace(/[\u0000-\u001f\u007f]/g, "")
-    .trim()
-    .slice(0, maxLength);
-}
-
-/** A 42P01 "undefined_table" (or a dropped column) means the schema drifted. */
-function isSchemaDrift(code?: string, message?: string): boolean {
-  return (
-    code === "42P01" ||
-    code === "42703" ||
-    /relation .* does not exist|column .* does not exist/i.test(message ?? "")
-  );
-}
-
-/**
- * Validate + whitelist the incoming payload.
- *
- * The original handler did `db.insert(teamBuilds).values(body)` with the raw
- * request body, so any extra key (or a `NaN`/`null` totalPower serialised by
- * JSON) became a failed insert. Unknown keys are ignored and every field is
- * coerced.
- */
-function parseBuildPayload(raw: unknown) {
-  const body = (raw ?? {}) as Record<string, unknown>;
-
-  const name = cleanString(body.name, MAX_NAME_LENGTH) || "Untitled Team";
-  const fighter1 = cleanString(body.fighter1, 60);
-  const fighter2 = cleanString(body.fighter2, 60);
-  const fighter3 = cleanString(body.fighter3, 60);
-
-  const picks = [fighter1, fighter2, fighter3];
-  if (picks.some((f) => f.length === 0)) {
-    return {
-      error:
-        "A team needs exactly three fighters — fighter1, fighter2 and fighter3 are all required.",
-    } as const;
-  }
-
-  const parsedPower =
-    typeof body.totalPower === "number"
-      ? body.totalPower
-      : Number.parseInt(String(body.totalPower ?? ""), 10);
-
-  // A non-finite power (JSON `null`/`NaN` from an empty selection) used to
-  // violate the NOT NULL / integer column; clamp it to a sane value instead.
-  const totalPower = Number.isFinite(parsedPower)
-    ? Math.min(9999, Math.max(0, Math.round(parsedPower)))
-    : 0;
-
-  return { value: { name, fighter1, fighter2, fighter3, totalPower } } as const;
-}
 
 /**
  * The banner is the only thing a visitor sees, so it must lead with the *actual*

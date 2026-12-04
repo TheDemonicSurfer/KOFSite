@@ -194,3 +194,22 @@ request, the Saved Teams read, and the save path, and re-runs if a column is
 dropped after startup. Existing rows are preserved; missing `total_power`
 values become `0`, which the UI displays instead of failing. The guard is
 also surfaced in `/api/health` (`missingColumns`) and `/api/tech`.
+
+## Testing
+
+Unit tests live in `tests/unit/` and run with [Vitest](https://vitest.dev/). They are deliberately split by runtime:
+
+```bash
+npm test          # full suite, one-shot
+npm run test:watch
+```
+
+| Area | File | What it covers |
+| --- | --- | --- |
+| Back-end | `tests/unit/backend/team-payload.test.ts` | Team-builder input validation: unknown keys stripped, control characters removed, non-finite power clamped, missing fighters rejected. |
+| Back-end | `tests/unit/backend/db-config.test.ts` | Connection resolution: missing/normalized/aliased URLs, credential redaction in logs, DNS vs refused vs auth vs missing-table vs missing-column classification, and Drizzle's `Failed query: … params: …` wrapper never leaking SQL or bound parameters. |
+| Back-end | `tests/unit/backend/data-integrity.test.ts` | Reference data invariants: unique ids, 0–100 stats, debuts that resolve to real mainline games, team labels that resolve to defined team cards, chronological games, HTTPS sources. |
+| Front-end | `tests/unit/ui/home-roster.test.tsx` | jsdom rendering of the homepage: every fighter on the select screen, live search/team filtering, the accessible empty state + reset, and Escape-to-close dossier. |
+| Front-end | `tests/unit/ui/store-shell.test.tsx` | Storefront: mock catalog disclosure, adding to localStorage-backed bag, bag restore across mounts, and an explicit unavailable state when the catalog endpoint is broken. |
+
+Tests use `jsdom` + `@testing-library/react` for components and run in Node for everything else. CI (`.github/workflows/ci.yml`) runs them on every push and pull request after lint, before the production build. The browser-driven e2e flow (`tests/store-flow.mjs`) is a separate integration harness and is not part of `npm test`.

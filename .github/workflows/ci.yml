@@ -54,6 +54,8 @@ jobs:
         run: npm exec tsc -- --noEmit --pretty false
       - name: Lint
         run: npm run lint
+      - name: Unit tests
+        run: npm test
       - name: Build (standalone output)
         run: npm run build
         env:

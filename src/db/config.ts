@@ -309,10 +309,16 @@ export function classifyDbError(e: unknown, target: DbTarget): DbErrorInfo {
   const pg: PgLike = err.error ?? err.cause ?? err;
   const code = pg.code ?? err.code;
   const raw = (pg.message ?? err.message ?? "unknown database error").trim();
-  // Drizzle prefixes every driver error with its own "Failed query:" echo.
-  const message = raw.replace(/^Failed query:[\s\S]*?\n?/, "").split("\n")[0].trim() || raw;
+  // Drizzle wraps driver failures as "Failed query: <sql>\nparams: <values>".
+  // Neither the SQL text nor the bound parameters may reach logs, health
+  // responses or UI banners, so the raw wrapper is discarded wholesale.
+  const isDrizzleWrapper = /^Failed query:/i.test(raw);
+  const queryFree = isDrizzleWrapper
+    ? "The database rejected the query (details in the server logs)"
+    : raw;
+  const message = queryFree.split("\n")[0].trim() || raw;
   const host = pg.hostname ?? target.host;
-  const base = { code, detail: raw.slice(0, 400), host };
+  const base = { code, detail: queryFree.slice(0, 400), host };
   const port = pg.port ?? target.port ?? "5432";
 
   const dnsHint =

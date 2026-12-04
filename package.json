@@ -1,22 +1,31 @@
 {
-  "name": "nextjs-postgresql-template",
+  "name": "kof-archive",
   "private": true,
   "scripts": {
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
     "lint": "eslint .",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "test:watch": "vitest"
   },
   "dependencies": {
+    "@testing-library/dom": "^10.4.2",
+    "@testing-library/jest-dom": "^8.0.0",
+    "@testing-library/react": "^16.3.3",
+    "@testing-library/user-event": "^14.6.14",
+    "@vitejs/plugin-react": "^6.3.1",
     "dotenv": "17.3.1",
     "drizzle-orm": "0.45.2",
+    "jsdom": "^31.0.1",
     "lucide-react": "^1.83.0",
     "next": "16.4.2",
     "pg": "8.20.0",
     "react": "19.2.6",
     "react-dom": "19.2.6",
-    "stripe": "^23.2.0"
+    "stripe": "^23.2.0",
+    "vitest": "^5.1.2"
   },
   "devDependencies": {
     "@tailwindcss/postcss": "4.1.17",
